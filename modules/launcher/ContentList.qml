@@ -48,7 +48,7 @@ Item {
 
             PropertyChanges {
                 root.implicitWidth: Math.max(root.Tokens.sizes.launcher.itemWidth * 1.2, wallpaperList.implicitWidth)
-                root.implicitHeight: root.Tokens.sizes.launcher.wallpaperHeight
+                root.implicitHeight: root.Tokens.sizes.launcher.wallpaperHeight + (screenSelector.visible ? screenSelector.implicitHeight + root.Tokens.spacing.small : 0)
                 wallpaperList.active: true
             }
         }
@@ -89,13 +89,55 @@ Item {
         }
     }
 
+    // Screen selector — sits above the wallpaper list, only when wallpapers are shown
+    // and more than one monitor is connected
+    Row {
+        id: screenSelector
+
+        visible: root.showWallpapers && Wallpapers.screenNames.length > 1
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: Tokens.spacing.small
+
+        Repeater {
+            model: Wallpapers.screenNames
+
+            delegate: StyledRect {
+                required property string modelData
+
+                readonly property bool selected: Wallpapers.selectedScreen === modelData
+
+                implicitWidth: screenLabel.implicitWidth + Tokens.padding.large * 2
+                implicitHeight: screenLabel.implicitHeight + Tokens.padding.small * 2
+                radius: Tokens.rounding.full
+                color: selected ? Colours.palette.m3primary : Colours.palette.m3surfaceContainerHigh
+
+                StateLayer {
+                    radius: parent.radius
+                    color: parent.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                    onClicked: Wallpapers.selectedScreen = modelData
+                }
+
+                StyledText {
+                    id: screenLabel
+
+                    anchors.centerIn: parent
+                    text: modelData
+                    color: parent.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                    font: parent.selected ? Tokens.font.body.builders.small.weight(Font.Bold).build() : Tokens.font.body.small
+                }
+            }
+        }
+    }
+
     Loader {
         id: wallpaperList
 
         asynchronous: true
         active: false
 
-        anchors.top: parent.top
+        anchors.top: screenSelector.visible ? screenSelector.bottom : parent.top
+        anchors.topMargin: screenSelector.visible ? Tokens.spacing.small : 0
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
 

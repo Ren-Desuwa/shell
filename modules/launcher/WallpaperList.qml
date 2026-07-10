@@ -50,15 +50,25 @@ PathView {
         readonly property string search: root.search.text.split(" ").slice(1).join(" ")
 
         values: Wallpapers.query(search)
-        onValuesChanged: root.currentIndex = search ? 0 : values.findIndex(w => w.path === Wallpapers.actualCurrent)
+        onValuesChanged: root.currentIndex = search ? 0 : values.findIndex(w => w.path === Wallpapers.wallpaperForScreen(Wallpapers.selectedScreen))
     }
 
-    Component.onCompleted: currentIndex = Wallpapers.list.findIndex(w => w.path === Wallpapers.actualCurrent)
-    Component.onDestruction: Wallpapers.stopPreview()
+    Component.onCompleted: currentIndex = Wallpapers.list.findIndex(w => w.path === Wallpapers.wallpaperForScreen(Wallpapers.selectedScreen))
+    Component.onDestruction: {
+        // Restore the actual saved wallpaper for the selected screen on close
+        Wallpapers.screenWallpaperUpdated(Wallpapers.selectedScreen, Wallpapers.wallpaperForScreen(Wallpapers.selectedScreen));
+        Wallpapers.stopPreview();
+    }
 
     onCurrentItemChanged: {
-        if (currentItem)
-            Wallpapers.preview((currentItem as WallpaperItem).modelData.path);
+        if (!currentItem)
+            return;
+        const path = (currentItem as WallpaperItem).modelData.path;
+        // Always emit the signal so Wallpaper.qml shows a live preview on the correct screen
+        Wallpapers.screenWallpaperUpdated(Wallpapers.selectedScreen, path);
+        // Only run colour-scheme preview when previewing the primary screen
+        if (Wallpapers.selectedScreen === Wallpapers.primaryScreen)
+            Wallpapers.preview(path);
     }
 
     implicitWidth: Math.min(numItems, count) * itemWidth

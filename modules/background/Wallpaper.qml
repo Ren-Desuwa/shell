@@ -11,9 +11,31 @@ import qs.utils
 Item {
     id: root
 
-    property string source: Wallpapers.current
+    property string screenName: ""
+
+    // Source is: signal-driven preview/confirm path for this screen, or its saved override,
+    // falling back to the global current wallpaper if this screen has no override
+    property string source: Wallpapers.wallpaperForScreen(screenName)
+
     property CachingImage current
     property bool completed
+
+    Connections {
+        target: Wallpapers
+
+        // Fired for both live scroll preview and confirmed set — covers all screens
+        function onScreenWallpaperUpdated(screen: string, path: string) {
+            if (screen === root.screenName)
+                root.source = path;
+        }
+
+        // This screen has no override: track the global default when it changes
+        // (e.g. set via CLI/IPC or from the primary screen)
+        function onActualCurrentChanged() {
+            if (!Wallpapers.screenWallpapers[root.screenName])
+                root.source = Wallpapers.actualCurrent;
+        }
+    }
 
     onSourceChanged: {
         if (!source)
@@ -76,7 +98,7 @@ Item {
                             title: qsTr("Select a wallpaper")
                             filterLabel: qsTr("Image files")
                             filters: Images.validImageExtensions
-                            onAccepted: path => Wallpapers.setWallpaper(path)
+                            onAccepted: path => Wallpapers.setWallpaper(path, root.screenName)
                         }
 
                         StateLayer {
