@@ -222,6 +222,18 @@ StyledWindow {
             panel: panels.notifications
         }
 
+        // >>> statshud custom start
+        // Mirrors notifsBg exactly — this is what makes the outer border
+        // "melt" around the panel's real position/size instead of staying
+        // a straight edge behind it.
+        PanelBg {
+            id: statsHudBg
+
+            panel: panels.statsHud
+            deformAmount: 0.25
+        }
+        // <<< statshud custom end
+
         PanelBg {
             id: utilsBg
 
@@ -266,6 +278,9 @@ StyledWindow {
             screenState: root.screenState
             bar: bar
             borderThickness: root.borderThickness
+            // >>> statshud custom start
+            hasFullscreen: root.hasFullscreen
+            // <<< statshud custom end
 
             utilities.horizontalStretch: (sidebarBg.rawDeformMatrix.m11 - 1) / 2 + 1
             utilities.deformMatrix: utilsBg.rawDeformMatrix
@@ -294,6 +309,11 @@ StyledWindow {
             popouts.transform: Matrix4x4 {
                 matrix: popoutBg.deformMatrix
             }
+            // >>> statshud custom start
+            statsHud.transform: Matrix4x4 {
+                matrix: statsHudBg.deformMatrix
+            }
+            // <<< statshud custom end
         }
 
         BarWrapper {

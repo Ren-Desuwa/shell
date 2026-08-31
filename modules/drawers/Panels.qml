@@ -13,6 +13,10 @@ import qs.modules.utilities as Utilities
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.utilities.toasts as Toasts
 
+// >>> statshud custom start
+import qs.modules.statshud as StatsHudModule
+// <<< statshud custom end
+
 Item {
     id: root
 
@@ -20,6 +24,10 @@ Item {
     required property ScreenState screenState
     required property Bar.BarWrapper bar
     required property real borderThickness
+
+    // >>> statshud custom start
+    required property bool hasFullscreen
+    // <<< statshud custom end
 
     readonly property alias osd: osd
     readonly property alias osdWrapper: osdWrapper
@@ -33,10 +41,27 @@ Item {
     readonly property alias utilities: utilities
     readonly property alias toasts: toasts
     readonly property alias sidebar: sidebar
+    // >>> statshud custom start
+    readonly property alias statsHud: statsHud
+    // <<< statshud custom end
 
     anchors.fill: parent
     anchors.margins: borderThickness
     anchors.leftMargin: bar.implicitWidth
+
+    // >>> statshud custom start
+    // Flush against top+right, no margin — same as Notifications.Wrapper
+    // below. This is what lets the border's blob deformation (added via
+    // PanelBg in ContentWindow.qml) read this panel's true edge position.
+    StatsHudModule.Wrapper {
+        id: statsHud
+
+        hasFullscreen: root.hasFullscreen
+
+        anchors.top: notifications.bottom
+        anchors.right: parent.right
+    }
+    // <<< statshud custom end
 
     Item {
         id: osdWrapper
